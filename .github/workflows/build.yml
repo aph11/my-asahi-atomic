@@ -1,8 +1,6 @@
 name: Build bootable container
 
 on:
-  push:
-    branches: [ main ]
   schedule:
     # At 02:00 every day
     - cron: '0 2 * * *'
