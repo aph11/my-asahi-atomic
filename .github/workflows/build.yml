@@ -1,0 +1,45 @@
+name: Build bootable container
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # At 02:00 every day
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/my-asahi-atomic
+  FEDORA_VERSION: 44
+
+jobs:
+  build:
+    # Force 24.04 to avoid issue on 26.04 runners for now.
+    runs-on: ubuntu-24.04-arm
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build image with podman
+        run: |
+          podman build \
+            --tag $IMAGE_NAME:${{ env.FEDORA_VERSION }} \
+            --tag $IMAGE_NAME:latest \
+            --file Containerfile .
+
+      - name: Push to GHCR
+        run: |
+          podman push $IMAGE_NAME:${{ env.FEDORA_VERSION }}
+          podman push $IMAGE_NAME:latest

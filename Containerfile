@@ -1,0 +1,26 @@
+# Containerfile
+# Build on top of https://github.com/fedora-asahi-remix-atomic-desktops/images
+FROM quay.io/fedora-asahi-remix-atomic-desktops/silverblue:44
+
+# Enable COPR repos.
+# Fairydust kernel
+RUN dnf copr enable -y lacamar/fairydust-kernel
+RUN dnf copr enable -y slp/steam-arm64
+RUN dnf copr enable -y ycollet/audinux
+
+# Install fairydust kernel,steam-arm64 and other stuff.
+RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:lacamar:fairydust-kernel' kernel-16k
+RUN dnf install -y steam-arm64
+
+# Remove the default non fairydust kernel.
+RUN OLD_KERNEL=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' kernel-16k | grep -v fairydust | head -n1) && \
+    dnf remove -y --allowerasing kernel-16k-${OLD_KERNEL} kernel-16k-core-${OLD_KERNEL} kernel-16k-modules-${OLD_KERNEL} || true
+
+# Rebuild the initramfs for the new kernel.
+RUN dracut --force --kver $(ls /usr/lib/modules | grep fairydust)
+
+# Clean up COPR repo files so they are not enabled on the final system.
+RUN rm -f /etc/yum.repos.d/_copr:*.repo
+
+# Run the bootc lint to catch common issues.
+RUN bootc container lint
