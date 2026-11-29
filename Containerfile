@@ -14,7 +14,12 @@ RUN dnf install -y steam-arm64
 
 # Remove the default non fairydust kernel.
 RUN OLD_KERNEL=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' kernel-16k | grep -v fairydust | head -n1) && \
-    dnf remove -y kernel-16k-${OLD_KERNEL} kernel-16k-core-${OLD_KERNEL} kernel-16k-modules-${OLD_KERNEL} || true
+    RUN dnf remove -y \
+    --with-vendor-policy=allow \
+    kernel-16k-${OLD_KERNEL} \
+    kernel-16k-core-${OLD_KERNEL} \
+    kernel-16k-modules-${OLD_KERNEL} \
+    kernel-16k-modules-extra-${OLD_KERNEL}
 
 # Clean up COPR repo files so they are not enabled on the final system.
 RUN rm -f /etc/yum.repos.d/_copr:*.repo
