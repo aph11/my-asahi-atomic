@@ -9,7 +9,13 @@ RUN dnf copr enable -y slp/steam-arm64
 RUN dnf copr enable -y ycollet/audinux
 
 # Install fairydust kernel,steam-arm64 and other stuff.
-RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:lacamar:fairydust-kernel' kernel-16k kernel-16k-core kernel-16k-modules kernel-16k-modules-core kernel-16k-modules-extra
+RUN dnf install -y \
+    --from-repo='copr:copr.fedorainfracloud.org:lacamar:fairydust-kernel' \
+    kernel-16k \
+    kernel-16k-core \
+    kernel-16k-modules \
+    kernel-16k-modules-core \
+    kernel-16k-modules-extra
 RUN dnf install -y steam-arm64
 
 # Remove the default non-fairydust kernel.
