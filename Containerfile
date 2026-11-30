@@ -12,10 +12,10 @@ RUN dnf copr enable -y ycollet/audinux
 RUN dnf install -y --from-repo='copr:copr.fedorainfracloud.org:lacamar:fairydust-kernel' kernel-16k
 RUN dnf install -y steam-arm64
 
-# Remove the default non fairydust kernel.
+# Remove the default non-fairydust kernel.
 RUN OLD_KERNEL=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' kernel-16k | grep -v fairydust | head -n1) && \
     dnf remove -y \
-      --with-vendor-policy=allow \
+      --allow-vendor-change \
       kernel-16k-${OLD_KERNEL} \
       kernel-16k-core-${OLD_KERNEL} \
       kernel-16k-modules-${OLD_KERNEL} \
