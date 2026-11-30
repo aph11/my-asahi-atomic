@@ -25,10 +25,18 @@ RUN OLD_KERNEL=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' kernel-16k | grep -v fair
       kernel-16k-${OLD_KERNEL} \
       kernel-16k-core-${OLD_KERNEL} \
       kernel-16k-modules-${OLD_KERNEL} \
-      kernel-16k-modules-extra-${OLD_KERNEL}
+      kernel-16k-modules-extra-${OLD_KERNEL} && \
+    rm -rf "/usr/lib/modules/${OLD_KERNEL}.aarch64+16k"
 
-# Clean up COPR repo files so they are not enabled on the final system.
-RUN rm -f /etc/yum.repos.d/_copr:*.repo
+# Generate initramfs.img right next to vmlinuz in /usr/lib/modules/<kver>/
+RUN set -xeuo pipefail && \
+    KVER=$(ls /usr/lib/modules | grep fairydust) && \
+    HOME=/tmp dracut --no-hostonly --add ostree --reproducible --zstd -v \
+      --force "/usr/lib/modules/${KVER}/initramfs.img" "${KVER}" && \
+    chmod 0600 "/usr/lib/modules/${KVER}/initramfs.img" && \
+    rm -rf /boot/*
 
-# Run the bootc lint to catch common issues.
-RUN bootc container lint
+# Clean up repos and verify layout with bootc
+RUN rm -f /etc/yum.repos.d/_copr:*.repo && \
+    dnf clean all && \
+    bootc container lint
