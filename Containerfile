@@ -15,6 +15,7 @@ RUN dnf install -y steam-arm64
 # Remove the default non-fairydust kernel.
 RUN OLD_KERNEL=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' kernel-16k | grep -v fairydust | head -n1) && \
     dnf remove -y \
+      --disableplugin=protected_packages \
       --allow-vendor-change \
       kernel-16k-${OLD_KERNEL} \
       kernel-16k-core-${OLD_KERNEL} \
