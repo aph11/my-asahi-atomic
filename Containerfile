@@ -30,11 +30,12 @@ RUN OLD_KERNEL=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' kernel-16k | grep -v fair
 
 # Generate initramfs.img right next to vmlinuz in /usr/lib/modules/<kver>/
 RUN set -xeuo pipefail && \
+    mkdir -p /var/roothome && \
     KVER=$(ls /usr/lib/modules | grep fairydust) && \
-    HOME=/tmp dracut --no-hostonly --add ostree --reproducible --zstd -v \
+    dracut --no-hostonly --add ostree --reproducible --zstd -v \
       --force "/usr/lib/modules/${KVER}/initramfs.img" "${KVER}" && \
     chmod 0600 "/usr/lib/modules/${KVER}/initramfs.img" && \
-    rm -rf /boot/*
+    rm -rf /boot/* /var/roothome
 
 # Clean up repos and verify layout with bootc
 RUN rm -f /etc/yum.repos.d/_copr:*.repo && \
