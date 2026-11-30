@@ -15,6 +15,9 @@ RUN set -eux; \
     # remove every non-fairydust kernel package that is left.
     old="$(rpm -qa 'kernel-16k*' | grep -v fairydust || true)"; \
     [ -z "$old" ] || dnf remove -y --allow-vendor-change $old; \
+    for d in /usr/lib/modules/*; do \
+        case "$d" in *fairydust*) ;; *) ls -la "$d"; rm -rf "$d" ;; esac; \
+    done; \
     test "$(ls /usr/lib/modules | wc -l)" = 1; \
     # remove COPR repo files and caches.
     rm -f /etc/yum.repos.d/_copr:*.repo; \
