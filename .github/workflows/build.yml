@@ -1,6 +1,8 @@
 name: Build bootable container
 
 on:
+  push:
+    branches: [ main ]
   schedule:
     # At 02:00 every day
     - cron: '0 2 * * *'
@@ -8,7 +10,7 @@ on:
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/my-asahi-atomic
-  FEDORA_VERSION: 44
+  FEDORA_VERSION: "44"
 
 jobs:
   build:
@@ -23,21 +25,41 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build image with podman
+      # Build raw image to be optimized later.
+      - name: Build image
         run: |
-          podman build \
-            --tag $IMAGE_NAME:${{ env.FEDORA_VERSION }} \
-            --tag $IMAGE_NAME:latest \
+          sudo podman build \
+            --build-arg FEDORA_VERSION="${FEDORA_VERSION}" \
+            --tag localhost/my-asahi:raw \
             --file Containerfile .
-
-      - name: Push to GHCR
+            
+      # Optimize the image.
+      - name: Rechunk
         run: |
-          podman push $IMAGE_NAME:${{ env.FEDORA_VERSION }}
-          podman push $IMAGE_NAME:latest
+          sudo podman run --rm --privileged \
+            --security-opt label=disable \
+            -v /var/lib/containers:/var/lib/containers \
+            "quay.io/fedora-ostree-desktops/buildroot:${FEDORA_VERSION}" \
+            rpm-ostree compose build-chunked-oci --bootc --format-version=2 \
+              --max-layers=96 \
+              --from=localhost/my-asahi:raw \
+              --output=containers-storage:localhost/my-asahi:chunked
+ 
+      - name: Sanity check labels and size
+        run: |
+          sudo podman inspect localhost/my-asahi:chunked --format '{{json .Labels}}'
+          sudo podman image history --human localhost/my-asahi:chunked | head -20
+          sudo podman images
+ 
+      - name: Log in to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io \
+            --username "${{ github.actor }}" --password-stdin
+ 
+      - name: Push (zstd, dated tag)
+        run: |
+          date_tag="$(date -u +%Y%m%d)"
+          for tag in "${FEDORA_VERSION}" "${FEDORA_VERSION}.${date_tag}" latest; do
+            sudo podman push --compression-format zstd \
+              localhost/my-asahi:chunked "${IMAGE_NAME}:${tag}"
+          done
