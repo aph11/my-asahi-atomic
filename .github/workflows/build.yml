@@ -1,38 +1,91 @@
 name: Build bootable container
 
 on:
-  push:
-    branches: [ main ]
   schedule:
-    - cron: '17 2 * * *'
+    # Checks only; a build happens only if something changed. Odd minutes avoid the
+    # start-of-hour load, and two entries make one dropped tick harmless.
+    - cron: '37 3 * * *'
+    - cron: '41 15 * * *'
+  push:
+    branches: [main]
+    paths: [Containerfile, .github/workflows/**]
   workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if nothing changed
+        type: boolean
+        default: false
+
+# Runs queue one after another (never cancelled), so a second trigger checks AFTER
+# the first build has pushed its fingerprint tag and exits without rebuilding.
+concurrency:
+  group: build-asahi
+  cancel-in-progress: false
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/my-asahi-atomic
   FEDORA_VERSION: "44"
+  KERNEL_COPR: lacamar/fairydust-kernel
 
 jobs:
-  build:
-    # Force 24.04 to avoid issue on 26.04 runners for now.
+  check:
     runs-on: ubuntu-24.04-arm
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      fp: ${{ steps.decide.outputs.fp }}
+    steps:
+      - id: decide
+        run: |
+          set -euo pipefail
 
+          # Newest version of a package in a COPR, read inside a small Fedora container
+          evr() {
+            owner="${1%%/*}"; proj="${1#*/}"
+            sudo podman run --rm "quay.io/fedora/fedora:${FEDORA_VERSION}" sh -c "
+              curl -fsSL https://copr.fedorainfracloud.org/coprs/${1}/repo/fedora-${FEDORA_VERSION}/${owner}-${proj}-fedora-${FEDORA_VERSION}.repo \
+                -o /etc/yum.repos.d/c.repo &&
+              dnf -q repoquery --latest-limit=1 --queryformat '%{evr}\n' $2" | tail -n1
+          }
+
+          # Weekly rebuild no matter what.
+          week="$(date -u +%G-%V)"
+          kernel_evr="$(evr "$KERNEL_COPR" kernel-16k)"
+          echo "week=${week} kernel=${kernel_evr}"
+
+          # An empty value means a lookup failed: fail loudly instead of hashing nothing
+          test -n "$kernel_evr"
+
+          fp="$(printf '%s|%s' "$kernel_evr" "$week" | sha256sum | cut -c1-12)"
+          echo "fp=${fp}" >> "$GITHUB_OUTPUT"
+
+          # Build on Containerfile/workflow pushes and forced runs.
+          # Otherwise build only if no image carries this fingerprint tag yet.
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.force }}" = "true" ]; then
+            build=true
+          elif skopeo inspect --no-creds "docker://${IMAGE_NAME}:fp-${fp}" >/dev/null 2>&1; then
+            build=false
+          else
+            build=true
+          fi
+          echo "build=${build}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      # Build raw image to be optimized later.
       - name: Build image
         run: |
           sudo podman build \
             --build-arg FEDORA_VERSION="${FEDORA_VERSION}" \
             --tag localhost/my-asahi:raw \
             --file Containerfile .
-            
-      # Optimize the image.
+
       - name: Rechunk
         run: |
           sudo podman run --rm --privileged \
@@ -43,22 +96,17 @@ jobs:
               --max-layers=96 \
               --from=localhost/my-asahi:raw \
               --output=containers-storage:localhost/my-asahi:chunked
- 
-      - name: Sanity check labels and size
-        run: |
-          sudo podman inspect localhost/my-asahi:chunked --format '{{json .Labels}}'
-          sudo podman image history --human localhost/my-asahi:chunked | head -20
-          sudo podman images
- 
+
       - name: Log in to GHCR
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io \
             --username "${{ github.actor }}" --password-stdin
- 
-      - name: Push (zstd, dated tag)
+
+      - name: Push (zstd, dated tag, fingerprint tag)
         run: |
           date_tag="$(date -u +%Y%m%d)"
-          for tag in "${FEDORA_VERSION}" "${FEDORA_VERSION}.${date_tag}" latest; do
+          fp="${{ needs.check.outputs.fp }}"
+          for tag in "${FEDORA_VERSION}" "${FEDORA_VERSION}.${date_tag}" latest "fp-${fp}"; do
             sudo podman push --compression-format zstd \
               localhost/my-asahi:chunked "${IMAGE_NAME}:${tag}"
           done
