@@ -28,7 +28,7 @@ RUN set -eux; \
     rm -rf /var/cache/* /var/log/* /tmp/*
 
 # Set default keymap and font for the console and LUKS prompt
-RUN echo 'KEYMAP="mac-fr"' > /etc/vconsole.conf && \
+RUN echo 'KEYMAP="fr-mac"' > /etc/vconsole.conf && \
     echo 'FONT="latarcyrheb-sun32"' >> /etc/vconsole.conf
 
 # Initramfs and lint.
