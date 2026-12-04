@@ -1,10 +1,13 @@
-# Containerfile
+# Containerfilebat
 # Build on top of https://github.com/fedora-asahi-remix-atomic-desktops/images
 ARG FEDORA_VERSION=44
 FROM quay.io/fedora-asahi-remix-atomic-desktops/kinoite:${FEDORA_VERSION}
 
-# Install Steam-arm64, replace default kernel by Fairydust.
+# Install Steam-arm64 and other apps, replace default kernel by Fairydust.
 RUN set -eux; \
+    dnf group install -y --setopt=install_weak_deps=False development-tools; \
+    dnf install -y --setopt=install_weak_deps=False \
+        distrobox procps-ng curl file eza bat; \
     dnf copr enable -y slp/steam-arm64; \
     dnf install -y steam-arm64; \
     dnf copr enable -y lacamar/fairydust-kernel; \
