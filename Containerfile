@@ -3,11 +3,11 @@
 ARG FEDORA_VERSION=44
 FROM quay.io/fedora-asahi-remix-atomic-desktops/silverblue:${FEDORA_VERSION}
 
-# Install Steam-arm64 and other apps, replace default kernel by Fairydust.
+# Install Steam and other apps, replace default kernel by Fairydust.
 RUN set -eux; \
     dnf group install -y --setopt=install_weak_deps=False development-tools; \
     dnf install -y --setopt=install_weak_deps=False \
-        distrobox vim procps-ng curl file eza bat steam; \
+        distrobox vim procps-ng curl file eza bat steam Carla ardour9; \
     dnf copr enable -y lacamar/fairydust-kernel; \
     dnf install -y \
         --from-repo='copr:copr.fedorainfracloud.org:lacamar:fairydust-kernel' \
