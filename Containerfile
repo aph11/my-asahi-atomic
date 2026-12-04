@@ -7,7 +7,7 @@ FROM quay.io/fedora-asahi-remix-atomic-desktops/silverblue:${FEDORA_VERSION}
 RUN set -eux; \
     dnf group install -y --setopt=install_weak_deps=False development-tools; \
     dnf install -y --setopt=install_weak_deps=False \
-        distrobox procps-ng curl file eza bat steam; \
+        distrobox vim procps-ng curl file eza bat steam; \
     dnf copr enable -y lacamar/fairydust-kernel; \
     dnf install -y \
         --from-repo='copr:copr.fedorainfracloud.org:lacamar:fairydust-kernel' \
