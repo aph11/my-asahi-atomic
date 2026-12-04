@@ -26,7 +26,11 @@ RUN set -eux; \
     rm -f /etc/yum.repos.d/_copr:*.repo; \
     dnf clean all; \
     rm -rf /var/cache/* /var/log/* /tmp/*
- 
+
+# Set default keymap and font for the console and LUKS prompt
+RUN echo 'KEYMAP="mac-fr"' > /etc/vconsole.conf && \
+    echo 'FONT="latarcyrheb-sun32"' >> /etc/vconsole.conf
+
 # Initramfs and lint.
 RUN set -xeuo pipefail; \
     mkdir -p /var/roothome; \
