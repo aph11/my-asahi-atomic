@@ -1,7 +1,7 @@
 # Containerfilebat
 # Build on top of https://github.com/fedora-asahi-remix-atomic-desktops/images
 ARG FEDORA_VERSION=45
-FROM ghcr.io/aph11/fedora-asahi-remix-base-atomic:${FEDORA_VERSION}
+FROM ghcr.io/aph11/fedora-asahi-remix-silverblue:${FEDORA_VERSION}
 # FROM quay.io/fedora-asahi-remix-atomic-desktops/silverblue:${FEDORA_VERSION}
 
 # Install Steam and other apps, replace default kernel by Fairydust.
