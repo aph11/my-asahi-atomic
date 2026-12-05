@@ -24,7 +24,7 @@ concurrency:
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/my-asahi-atomic
-  FEDORA_VERSION: "44"
+  FEDORA_VERSION: "45"
   KERNEL_COPR: lacamar/fairydust-kernel
 
 jobs:
