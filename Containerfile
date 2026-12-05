@@ -33,6 +33,7 @@ RUN echo 'KEYMAP="fr-mac"' > /etc/vconsole.conf && \
 # Initramfs and lint.
 RUN set -xeuo pipefail; \
     mkdir -p /var/roothome; \
+    rm -f /usr/lib64/plymouth/label-freetype.so /usr/lib64/plymouth/label-pango.so; \
     KVER="$(ls /usr/lib/modules | grep fairydust)"; \
     dracut --no-hostonly --add ostree --reproducible --zstd -v \
         --force "/usr/lib/modules/${KVER}/initramfs.img" "${KVER}"; \
