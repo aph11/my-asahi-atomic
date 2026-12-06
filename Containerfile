@@ -11,7 +11,7 @@ RUN set -eux; \
     dnf install -y --setopt=install_weak_deps=False \
         distrobox vim procps-ng curl file eza bat steam Carla ardour9; \
     dnf copr enable -y ycollet/audinux; \
-    dnf install --from-repo='copr:copr.fedorainfracloud.org:ycollet:audinux' BespokeSynth-weekly cardinal; \
+    dnf install -y --from-repo='copr:copr.fedorainfracloud.org:ycollet:audinux' BespokeSynth-weekly cardinal; \
     dnf copr enable -y lacamar/fairydust-kernel; \
     dnf install -y \
         --from-repo='copr:copr.fedorainfracloud.org:lacamar:fairydust-kernel' \
