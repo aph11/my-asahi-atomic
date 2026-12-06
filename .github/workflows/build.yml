@@ -81,7 +81,7 @@ jobs:
 
       - name: Build image
         run: |
-          sudo podman build \
+          sudo podman build --pull=newer \
             --build-arg FEDORA_VERSION="${FEDORA_VERSION}" \
             --tag localhost/my-asahi:raw \
             --file Containerfile .
