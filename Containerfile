@@ -7,8 +7,11 @@ FROM ghcr.io/aph11/fedora-asahi-remix-silverblue:${FEDORA_VERSION}
 # Install Steam and other apps, replace default kernel by Fairydust.
 RUN set -eux; \
     dnf group install -y --setopt=install_weak_deps=False development-tools; \
+    dnf remove -y --no-autoremove firefox firefox-langpacks; \
     dnf install -y --setopt=install_weak_deps=False \
         distrobox vim procps-ng curl file eza bat steam Carla ardour9; \
+    dnf copr enable -y ycollet/audniux; \
+    dnf install --from-repo='copr:copr.fedorainfracloud.org:ycollet:audniux' BeespokeSynth-weekly cardinal; \
     dnf copr enable -y lacamar/fairydust-kernel; \
     dnf install -y \
         --from-repo='copr:copr.fedorainfracloud.org:lacamar:fairydust-kernel' \
