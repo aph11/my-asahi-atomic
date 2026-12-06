@@ -36,7 +36,7 @@ RUN set -euxo pipefail; \
 RUN set -euxo pipefail; \
     printf 'KEYMAP="fr-mac"\nFONT="latarcyrheb-sun32"\n' > /etc/vconsole.conf; \
     mkdir -p /etc/plymouth /var/roothome; \
-    printf '[Daemon]\nTheme=spinner\nDeviceScale=2\n' > /etc/plymouth/plymouthd.conf; \
+    printf '[Daemon]\nTheme=spinner\nDeviceScale=1\n' > /etc/plymouth/plymouthd.conf; \
     rm -f /usr/lib64/plymouth/label-freetype.so /usr/lib64/plymouth/label-pango.so; \
     KVER="$(ls /usr/lib/modules | grep fairydust)"; \
     IMG="/usr/lib/modules/${KVER}/initramfs.img"; \
