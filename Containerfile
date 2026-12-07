@@ -1,8 +1,7 @@
 # Containerfile
 # Build on top of https://github.com/fedora-asahi-remix-atomic-desktops/images
 ARG FEDORA_VERSION=45
-FROM ghcr.io/aph11/fedora-asahi-remix-silverblue:${FEDORA_VERSION}
-# FROM quay.io/fedora-asahi-remix-atomic-desktops/silverblue:${FEDORA_VERSION}
+FROM quay.io/fedora-asahi-remix-atomic-desktops/silverblue:${FEDORA_VERSION}
 
 # Install some packages and fairydust kernel swap.
 RUN set -euxo pipefail; \
