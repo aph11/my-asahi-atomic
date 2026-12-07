@@ -8,7 +8,7 @@ RUN set -euxo pipefail; \
     dnf group install -y --setopt=install_weak_deps=False development-tools; \
     dnf remove -y --no-autoremove firefox firefox-langpacks; \
     dnf install -y --setopt=install_weak_deps=False \
-        distrobox vim procps-ng curl file eza bat steam Carla ardour9; \
+        distrobox vim procps-ng curl file eza bat steam gtk2 GraphicsMagick Carla ardour9; \
     dnf copr enable -y ycollet/audinux; \
     dnf install -y --setopt=install_weak_deps=False \
         --from-repo='copr:copr.fedorainfracloud.org:ycollet:audinux' \
