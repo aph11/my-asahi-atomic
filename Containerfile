@@ -6,7 +6,8 @@ FROM quay.io/fedora-asahi-remix-atomic-desktops/silverblue:${FEDORA_VERSION}
 # Install some packages and fairydust kernel swap.
 RUN set -euxo pipefail; \
     dnf group install -y --setopt=install_weak_deps=False development-tools; \
-    dnf remove -y --no-autoremove firefox firefox-langpacks; \
+    dnf remove -y --no-autoremove firefox firefox-langpacks gnome-software gnome-software-rpm-ostree; \
+if rpm -q gnome-software >/dev/null 2>&1; then echo "gnome-software is still installed" >&2; exit 1; fi; \
     dnf install -y --setopt=install_weak_deps=False \
         distrobox vim procps-ng curl file eza bat steam gtk2 GraphicsMagick Carla ardour9; \
     dnf copr enable -y ycollet/audinux; \
